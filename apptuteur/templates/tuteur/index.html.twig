@@ -1,0 +1,27 @@
+{% extends'base.html.twig' %}
+    {% block title %}Tuteurs -  {{ parent() }}{% endblock %}
+
+    {% block body %}
+        <h1>Liste des tuteurs</h1>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Nom</th><th>Prénom</th><th>Entreprise</th>
+                    <th>Email</th><th>Téléphone</th><th>Nb étudiants</th><th>Actions</th>
+                </tr>
+            </thead>
+        <tbody>
+        {%for t in tuteurs %}
+        <tr>
+            <td> {{t.nom}} </td>
+            <td> {{t.prenom}} </td>
+            <td> {{t.entreprise}} </td>
+            <td> {{t.email}} </td>
+            <td> {{t.telephone}} </td>
+            <td> {{t.etudiants|length}} </td>
+            <td><a href="#">Détail</a></td>
+        </tr>
+        {%endfor%}
+        </tbody>
+        </table>
+    {% endblock %}

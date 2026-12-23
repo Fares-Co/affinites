@@ -1,0 +1,15 @@
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+
+# Partie 2 Q.10 : route de indexter declaree en YAML et non plus par un attribut
+calcul:
+    path: /calcul/{nbr}
+    controller: App\Controller\MainController::indexter
+    methods: [GET]
+    defaults:
+        nbr: 18
+    requirements:
+        nbr: '100|[0-9]{1,2}'

@@ -49,3 +49,10 @@ On sait qu'un GET sert a lire, or lors de l'envoi d'un cœur, on viens écrire u
 
 Mais la route utilisée n'accepte que en POST (Si le GET été autorisé la simple ouverture du lien nous permettrait d'envoyer un cœur sans le vouloir).
 
+
+##### **Partie 3:**
+
+**Question 3: Que représentent c et r ? Pourquoi la condition de jointure inverse-t-elle émetteur et destinataire ?**
+c représente le cœur envoyé par l'emetteur et r est celui du destinataire (inverse).
+
+

@@ -55,4 +55,22 @@ class CoeurController extends AbstractController{
         $profil = $id ? $repo->find($id) : null;
         return ($profil && $profil->isActif()) ? $profil : null;
     }
+
+    #[Route('/mes-coeurs', name:'coeur_mes_coeurs', methods:['GET'])]
+    public function mesCoeurs(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response {
+        $moi = $this->profilCourant($request, $repo);
+        if (!$moi){
+            $this->addFlash('success', 'Choisissez d\'abord un profil.');
+            return $this->redirectToRoute('demo_connexion');
+        }
+        $envoyes =  $coeurRepo->findBy(['emetteur' => $moi], ['dateEnvoi' => 'DESC']);
+        $recus =  $coeurRepo->findBy(['destinataire' => $moi], ['dateEnvoi' => 'DESC']);
+        $matchs = $coeurRepo->findMatchs($moi);
+
+        return $this->render('coeur/mes_coeurs.html.twig', [
+            'matchs' => $matchs,
+            'envoyes' => $envoyes,
+            'recus' => $recus,
+        ]);
+    }
 }

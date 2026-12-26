@@ -24,12 +24,13 @@ class ProfilController extends AbstractController {
     }
 
     #[Route('/profils/{id<\d+>}', name: 'profil_show',  methods: ['GET'])]
-    public function show( int $id, ProfilRepository $repo): Response{
+    public function show( int $id, ProfilRepository $repo, Request $request): Response{
         $profil = $repo->find($id);
         if ($profil == null){
             throw $this->createNotFoundException('Profil introuvable');
         }
-        return $this->render('profil/show.html.twig', ['profil' => $profil]);
+        $moi = $this->profilCourant($request, $repo);
+        return $this->render('profil/show.html.twig', ['profil' => $profil, 'moi'=> $moi]);
     }
 
     #[Route('/profils/nouveau', name: 'profil_nouveau', methods: ['GET', 'POST'])]
@@ -188,6 +189,7 @@ class ProfilController extends AbstractController {
         ]);
     }
 
+    
     private function profilCourant(Request $request, ProfilRepository $repo): ?Profil{
         $id = $request->getSession()->get('profil_id');
         $profil = $id ? $repo->find($id) : null;

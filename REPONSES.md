@@ -30,12 +30,22 @@ Le type PHP de $emetteur est un objet -> Profil. (La personne qui envoi le cœur
 
 **Question 6:**
 
-**a- Que sont devenues les propriétés emetteur et destinataire ?**
+**Que sont devenues les propriétés emetteur et destinataire ?**
 
-Dans la table, les propriétés emetteur et destinataire sont devenus des colonnes (emetteur\_id et 
+Dans la table, les propriétés emetteur et destinataire sont devenus des colonnes (emetteur\_id et
 
 destinataire\_id), des Int (les id des Profil concernés). Qui sont des clés étrangères vers profil.id.
 Si on supprime le profil alors les cœurs sont supprimés en conséquence.
 
+**Question 10:**
 
+**Que compare Doctrine en réalité ?**
+
+Avec findOneBy, Doctrine compare seulement les id des objets Profil aux colonnes emetteur\_id et destinataire\_id de la table cœur.
+
+**Question 11:**
+
+On sait qu'un GET sert a lire, or lors de l'envoi d'un cœur, on viens écrire une ligne en base.
+
+Mais la route utilisée n'accepte que en POST (Si le GET été autorisé la simple ouverture du lien nous permettrait d'envoyer un cœur sans le vouloir).
 

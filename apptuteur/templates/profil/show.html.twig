@@ -2,18 +2,19 @@
 {% block title %}{{ profil.pseudo }} — {{ parent() }}{% endblock %}
 
 {% block body %}
-    {{ include('profil/_carte.html.twig', {profil: profil}) }}
+    <h1>{{ profil.pseudo }}</h1>
+    <p>{{ profil.age }} ans — {{ profil.ville }}</p>
     <p>{{profil.description}}</p>
     <p>Inscrit le {{profil.dateInscription|date('d/m/Y à H:i')}}</p>
 
     {% if moi and moi.id != profil.id %}
         {% if match %}
-            <p>C'est un match !</p>
+            <p class="badge">C'est un match !</p>
         {% elseif recu %}
-            <p>Ce profil vous a envoyé un cœur</p>
+            <p class="badge">Ce profil vous a envoyé un cœur</p>
             
         {% elseif envoye %}
-            <p>Vous lui avez envoyé un cœur</p> 
+            <p class="badge">Vous lui avez envoyé un cœur</p>
         {% endif %}
 
         {% if not envoye %}

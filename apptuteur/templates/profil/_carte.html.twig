@@ -1,2 +1,5 @@
-<p>{{ profil.pseudo }} — {{ profil.age }} ans — {{ profil.ville }}
-   <a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a></p>
+<div class="carte">
+    <p><strong>{{ profil.pseudo }}</strong> — {{ profil.age }} ans — {{ profil.ville }}</p>
+    <p>{{ profil.description|slice(0, 80) }}{% if profil.description|length > 80 %}…{% endif %}</p>
+    <a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a>
+</div>

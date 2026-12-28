@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Profil;
+use App\Repository\CoeurRepository;
 use App\Repository\ProfilRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,13 +25,20 @@ class ProfilController extends AbstractController {
     }
 
     #[Route('/profils/{id<\d+>}', name: 'profil_show',  methods: ['GET'])]
-    public function show( int $id, ProfilRepository $repo, Request $request): Response{
+    public function show( int $id, ProfilRepository $repo, Request $request, CoeurRepository $coeur): Response{
+        $envoye =false;
+        $recu = false;
         $profil = $repo->find($id);
         if ($profil == null){
             throw $this->createNotFoundException('Profil introuvable');
         }
         $moi = $this->profilCourant($request, $repo);
-        return $this->render('profil/show.html.twig', ['profil' => $profil, 'moi'=> $moi]);
+        if($moi){
+            $envoye = $coeur->findOneBy(['emetteur'=>$moi , 'destinataire'=>$profil]) !== null;
+            $recu = $coeur->findOneBy(['emetteur'=>$profil , 'destinataire'=>$moi]) !== null;
+        }
+        $match = $recu && $envoye;
+        return $this->render('profil/show.html.twig', ['profil' => $profil, 'moi'=> $moi, 'envoye' => $envoye, 'recu'=>$recu, 'match' => $match]);
     }
 
     #[Route('/profils/nouveau', name: 'profil_nouveau', methods: ['GET', 'POST'])]

@@ -30,6 +30,7 @@ class CoeurRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+    
 
     //    /**
     //     * @return Coeur[] Returns an array of Coeur objects

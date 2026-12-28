@@ -15,6 +15,10 @@
     {% for coeur in envoyes %}
         {{ include('profil/_carte.html.twig', {profil: coeur.destinataire}) }}
         <p>Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+        <form method="post" action="{{ path('coeur_retirer', {id: coeur.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('coeur_retirer_' ~ coeur.id) }}">
+            <button type="submit">Retirer</button>
+        </form>
     {% else %}
         <p>Vous n'avez encore envoyé aucun cœur.</p>
     {% endfor %}
@@ -25,4 +29,5 @@
     {% else %}
         <p>Vous n'avez pas encore recus de coeur.</p>
     {% endfor %}
+
 {% endblock %}

@@ -9,13 +9,14 @@
     <h2>Profils par ville</h2>
     <table>
         <tr><th>Ville</th><th>Nombre de profils</th></tr>
+        {# ligne est un tableau : ligne.ville équivaut à ligne['ville'] #}
         {% for ligne in villes %}
             <tr><td>{{ ligne.ville }}</td><td>{{ ligne.nombre }}</td></tr>
         {% endfor %}
     </table>
-    <h2>Profils les plus Aimés</h2>
+    <h2>Profils les plus aimés</h2>
     <table>
-        <tr><th>Profils</th><th>Nombre de coeurs</th></tr>
+        <tr><th>Profils</th><th>Nombre de cœurs</th></tr>
         {% for ligne in plusAimes  %}
             <tr><td>{{ ligne.pseudo }}</td><td>{{ ligne.nombre }}</td></tr>
         {% endfor %}

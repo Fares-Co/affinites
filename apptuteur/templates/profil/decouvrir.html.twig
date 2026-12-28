@@ -3,6 +3,7 @@
 
 {% block body %}
     <h1>Découvrir</h1>
+    {# Filtres en GET : les critères restent dans l'adresse #}
     <form method="get" action="{{ path('profil_decouvrir') }}">
         <input name="ville" placeholder="Ville" value="{{ ville|default('') }}">
         <input type= "number" name="ageMin" min="18" max="99" placeholder="Âge minimum" value="{{ ageMin|default('') }}">

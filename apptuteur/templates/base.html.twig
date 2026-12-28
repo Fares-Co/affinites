@@ -9,13 +9,15 @@
     </head>
 
     <body>
+        {# Nom de la route courante, pour souligner la page active du menu #}
         {% set route = app.request.attributes.get('_route') %}
         <nav>
             <a href="{{ path('tuteur_index') }}">Tuteurs</a>
             <a href="{{ path('profil_index') }}" class="{{ route == 'profil_index' ? 'actif' : '' }}">Profils</a>
             <a href="{{ path('stats_index') }}" class="{{ route == 'stats_index' ? 'actif' : '' }}"> Statistiques</a>
+            {# Ces liens n'apparaissent que si un profil est choisi #}
             {% if app.session.get('profil_pseudo') %}
-                <a href="{{ path('coeur_mes_coeurs') }}" class="{{ route == 'coeur_mes_coeurs' ? 'actif' : '' }}">Mes coeurs</a>
+                <a href="{{ path('coeur_mes_coeurs') }}" class="{{ route == 'coeur_mes_coeurs' ? 'actif' : '' }}">Mes cœurs</a>
                 <a href="{{ path('profil_decouvrir') }}"  class="{{ route == 'profil_decouvrir' ? 'actif' : '' }}">Découvrir</a>
                 Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>
                 <form method="post" action="{{ path('demo_deconnexion') }}" style="display:inline">
@@ -26,6 +28,7 @@
                 <a href="{{ path('demo_connexion') }}">Choisir un profil</a>
             {% endif %}
         </nav>
+        {# Messages affichés une seule fois, après une action #}
         {% for message in app.flashes('success') %}
             <p class="flash">{{ message }}</p>
         {% endfor %}

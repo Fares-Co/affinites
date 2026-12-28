@@ -6,6 +6,9 @@ use App\Repository\ProfilRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Un membre du site. Le pseudo est unique.
+ */
 #[ORM\Entity(repositoryClass: ProfilRepository::class)]
 class Profil
 {
@@ -32,6 +35,9 @@ class Profil
     #[ORM\Column]
     private ?bool $actif = null;
 
+    /**
+     * Un nouveau profil est actif et inscrit à la date du jour.
+     */
     public function __construct(){
         $this->dateInscription = new \DateTimeImmutable();
         $this->actif = true;
@@ -113,6 +119,9 @@ class Profil
 
         return $this;
     }
+    /**
+     * Âge calculé à partir de la date de naissance, donc toujours à jour.
+     */
     public function getAge(): int{
         return $this->dateNaissance->diff(new \DateTimeImmutable())->y;
     }

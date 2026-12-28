@@ -15,7 +15,11 @@ class ProfilRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Profil::class);
     }
-    /** @return Profil[] */
+    /**
+     * Profils actifs, triés par pseudo. Un critère vide n'est pas appliqué.
+     *
+     * @return Profil[]
+     */
     public function rechercher(string $ville, string $pseudo): array
     {
         $qb = $this->createQueryBuilder('p')
@@ -30,12 +34,19 @@ class ProfilRepository extends ServiceEntityRepository
 
         if ($pseudo !== '') {
             $qb->andWhere('p.pseudo LIKE :pseudo')
+            // Les % permettent de trouver le texte n'importe où dans le pseudo
             ->setParameter('pseudo', '%' . $pseudo . '%');
         }
 
         return $qb->getQuery()->getResult();
     }
-    /** @return Profil[] */
+    /**
+     * Profils à proposer dans Découvrir, du plus récent au plus ancien.
+     * L'âge n'est pas une colonne : on traduit donc les âges en dates de naissance.
+     *
+     * @param int[] $exclus ids des profils à ne pas proposer
+     * @return Profil[]
+     */
     public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array{
         $aujourdhui = new \DateTimeImmutable('today');
         $qb = $this->createQueryBuilder('p')
@@ -54,7 +65,7 @@ class ProfilRepository extends ServiceEntityRepository
             ->setParameter('neAvant', $aujourdhui->modify("-{$ageMin} years"),Types::DATE_IMMUTABLE);
         }
         if ($ageMax !== null) {
-        // À compléter : âge <= ageMax
+        // âge <= ageMax
         // <=> né strictement après (aujourd'hui - (ageMax + 1) ans)
             $annee = $ageMax +1;
             $qb->andWhere('p.dateNaissance > :neApres')
@@ -63,6 +74,10 @@ class ProfilRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * Nombre de profils actifs par ville, de la plus à la moins représentée.
+     * Retourne des tableaux ['ville' => ..., 'nombre' => ...], pas des objets.
+     */
     public function compterParVille(): array
     {
         return $this->createQueryBuilder('p')

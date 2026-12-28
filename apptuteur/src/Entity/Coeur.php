@@ -5,6 +5,10 @@ namespace App\Entity;
 use App\Repository\CoeurRepository;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Un cœur envoyé par un profil (émetteur) à un autre (destinataire).
+ * La contrainte unique empêche d'envoyer deux fois un cœur au même profil.
+ */
 #[ORM\Entity(repositoryClass: CoeurRepository::class)]
 #[ORM\UniqueConstraint(name: 'coeur_unique', columns: ['emetteur_id', 'destinataire_id'])]
 class Coeur
@@ -16,6 +20,7 @@ class Coeur
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    // CASCADE : si le profil est supprimé, ses cœurs le sont aussi
     private ?Profil $emetteur = null;
 
     #[ORM\ManyToOne]
@@ -25,6 +30,9 @@ class Coeur
     #[ORM\Column]
     private ?\DateTimeImmutable $dateEnvoi = null;
 
+    /**
+     * La date d'envoi est celle de la création du cœur.
+     */
     public function __construct(){
         $this->dateEnvoi = new \DateTimeImmutable();
     }

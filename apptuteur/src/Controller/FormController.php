@@ -7,6 +7,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Formulaire d'inscription et recherche de tuteurs (TP précédent, sans Twig).
+ */
 class FormController
 {
     private const COMPETENCES = [
@@ -43,12 +46,14 @@ class FormController
         </style>
         CSS;
 
+    // Affiche le formulaire vide
     #[Route('/tuteur/nouveau', methods: ['GET'])]
     public function nouveau(): Response
     {
         return new Response($this->formulaire());
     }
 
+    // Vérifie les données reçues, puis redirige vers le récapitulatif
     #[Route('/tuteur/enregistrer', methods: ['POST'])]
     public function enregistrer(Request $request): Response
     {
@@ -113,6 +118,7 @@ class FormController
         return new RedirectResponse('/tuteur/recapitulatif');
     }
 
+    // Affiche les données gardées dans la session par enregistrer()
     #[Route('/tuteur/recapitulatif', methods: ['GET'])]
     public function recapitulatif(Request $request): Response
     {
@@ -291,6 +297,7 @@ class FormController
             HTML);
     }
 
+    // Affiche les tuteurs qui correspondent aux critères de recherche
     #[Route('/verify_tuteur', methods: ['GET'])]
     public function verify(Request $request): Response
     {

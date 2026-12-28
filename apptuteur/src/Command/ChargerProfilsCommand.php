@@ -13,6 +13,10 @@ use App\Entity\Profil;
 use Doctrine\ORM\EntityManagerInterface;
 
 
+/**
+ * Remplit la base avec 10 profils de démonstration.
+ * Lancement : php bin/console app:charger-profils
+ */
 #[AsCommand(
     name: 'app:charger-profils',
     description: 'Add a short description for your command',
@@ -31,6 +35,10 @@ class ChargerProfilsCommand extends Command {
         ;
     }
 
+    /**
+     * Crée les profils qui n'existent pas encore. On peut donc relancer la
+     * commande sans créer de doublons.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int{
         $donnees = [
             ["Lune29", "1998-05-12", "Brest", "Cinéma et randonnée."],
@@ -56,6 +64,7 @@ class ChargerProfilsCommand extends Command {
             $profil->setDescription($description);
             $this->em->persist($profil);
         }
+        // Un seul flush : tous les profils sont enregistrés en une fois
         $this->em->flush();
         $output->writeln("Profils enregistrés.");
         return Command::SUCCESS;

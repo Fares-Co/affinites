@@ -1,6 +1,9 @@
 <?php
 namespace App\Service;
 
+/**
+ * Fournit les tuteurs, écrits ici en dur (TP précédent, sans base de données).
+ */
 class TuteurProvider
 {
     private const TUTEURS = [
@@ -35,11 +38,17 @@ class TuteurProvider
         ],
     ];
 
+    /**
+     * Retourne tous les tuteurs.
+     */
     public function findAll(): array
     {
         return self::TUTEURS;
     }
 
+    /**
+     * Retourne le tuteur qui a cet id, ou null s'il n'existe pas.
+     */
     public function find(int $id): ?array
     {
         foreach (self::TUTEURS as $tuteur) {

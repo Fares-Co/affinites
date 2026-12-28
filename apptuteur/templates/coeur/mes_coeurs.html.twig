@@ -25,9 +25,10 @@
 
     <h2>Cœurs reçus</h2>
     {% for coeur in recus %}
+        {# Cœur reçu : on affiche l'émetteur, et non le destinataire #}
         {{ include('profil/_carte.html.twig', {profil: coeur.emetteur}) }}
     {% else %}
-        <p>Vous n'avez pas encore recus de coeur.</p>
+        <p>Vous n'avez pas encore reçu de cœur.</p>
     {% endfor %}
 
 {% endblock %}

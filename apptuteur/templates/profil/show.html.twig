@@ -7,6 +7,7 @@
     <p>{{profil.description}}</p>
     <p>Inscrit le {{profil.dateInscription|date('d/m/Y à H:i')}}</p>
 
+    {# État de la relation : pas affiché sans profil courant, ni sur sa propre fiche #}
     {% if moi and moi.id != profil.id %}
         {% if match %}
             <p class="badge">C'est un match !</p>

@@ -9,6 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MainController extends AbstractController
 {
+    // Première page du TP : une réponse HTML écrite directement
     #[Route('/index', methods: ['GET'])]
     public function index(): Response
     {

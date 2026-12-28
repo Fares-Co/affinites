@@ -1,5 +1,5 @@
 <?php
-// src/Controller/MainController.php
+// src/Controller/ProfilController.php
 namespace App\Controller;
 
 use App\Entity\Profil;
@@ -11,7 +11,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Gère les profils : liste, fiche, création, modification et page Découvrir.
+ */
 class ProfilController extends AbstractController {
+    /**
+     * Liste les profils actifs, avec un filtre par ville et par pseudo.
+     */
     #[Route('/profils', name: 'profil_index', methods: ['GET'])]
     public function index(Request $request, ProfilRepository $repo): Response{
         $ville  = trim($request->query->get('ville', ''));
@@ -24,6 +30,10 @@ class ProfilController extends AbstractController {
         ]);
     }
 
+    /**
+     * Affiche la fiche d'un profil et sa relation avec le profil courant :
+     * cœur envoyé, cœur reçu ou match.
+     */
     #[Route('/profils/{id<\d+>}', name: 'profil_show',  methods: ['GET'])]
     public function show( int $id, ProfilRepository $repo, Request $request, CoeurRepository $coeur): Response{
         $envoye =false;
@@ -32,15 +42,21 @@ class ProfilController extends AbstractController {
         if ($profil == null){
             throw $this->createNotFoundException('Profil introuvable');
         }
+        // Sans profil courant, $envoye et $recu restent à false
         $moi = $this->profilCourant($request, $repo);
         if($moi){
             $envoye = $coeur->findOneBy(['emetteur'=>$moi , 'destinataire'=>$profil]) !== null;
             $recu = $coeur->findOneBy(['emetteur'=>$profil , 'destinataire'=>$moi]) !== null;
         }
+        // Un match, c'est un cœur dans les deux sens
         $match = $recu && $envoye;
         return $this->render('profil/show.html.twig', ['profil' => $profil, 'moi'=> $moi, 'envoye' => $envoye, 'recu'=>$recu, 'match' => $match]);
     }
 
+    /**
+     * Affiche le formulaire de création (GET) et enregistre le profil (POST).
+     * En cas d'erreur, le formulaire est réaffiché avec les valeurs saisies.
+     */
     #[Route('/profils/nouveau', name: 'profil_nouveau', methods: ['GET', 'POST'])]
     public function nouveau(Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response
     {
@@ -48,6 +64,7 @@ class ProfilController extends AbstractController {
         $valeurs = [];
 
         if ($request->isMethod('POST')) {
+            // Le jeton prouve que la demande vient bien de notre formulaire
             if (!$this->isCsrfTokenValid('profil_nouveau',
                 $request->request->get('_token'))) {
                 throw $this->createAccessDeniedException('Jeton CSRF invalide');
@@ -81,6 +98,7 @@ class ProfilController extends AbstractController {
             }
 
             // date
+            // On compare avec la saisie, car PHP transforme le 31/02 en 03/03 sans erreur
             $dateNaissance = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateSaisie);
 
             if ( $dateNaissance === false || $dateNaissance->format('Y-m-d') !== $dateSaisie ) {
@@ -112,6 +130,10 @@ class ProfilController extends AbstractController {
             ]);
     }
 
+    /**
+     * Modifie un profil existant. Même fonctionnement que nouveau(), mais le
+     * formulaire est prérempli avec les valeurs actuelles.
+     */
     #[Route('/profils/{id<\d+>}/modifier', name: 'profil_modifier', methods: ['GET', 'POST'])]
     public function modifier(int $id, Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response{
         $profil = $repo->find($id);
@@ -129,6 +151,7 @@ class ProfilController extends AbstractController {
         $erreurs = [];
 
         if ($request->isMethod('POST')) {
+            // Le jeton prouve que la demande vient bien de notre formulaire
             if (!$this->isCsrfTokenValid('profil_modifier_' . $id, $request->request->get('_token'))) {
                 throw $this->createAccessDeniedException('Jeton CSRF invalide');
             }
@@ -147,6 +170,7 @@ class ProfilController extends AbstractController {
                 $erreurs[] = 'Le pseudo ne doit pas dépasser 50 caractères';
             } else {
                 $existant = $repo->findOneBy(['pseudo' => $pseudo]);
+                // Garder son propre pseudo est permis, prendre celui d'un autre non
                 if ($existant !== null && $existant->getId() !== $profil->getId()) {
                     $erreurs[] = 'Ce pseudo est déjà utilisé';
                 }
@@ -165,6 +189,7 @@ class ProfilController extends AbstractController {
             }
 
             // date
+            // On compare avec la saisie, car PHP transforme le 31/02 en 03/03 sans erreur
             $dateNaissance = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateSaisie);
 
             if ( $dateNaissance === false || $dateNaissance->format('Y-m-d') !== $dateSaisie ) {
@@ -198,12 +223,21 @@ class ProfilController extends AbstractController {
     }
 
     
+    /**
+     * Retourne le profil choisi dans la session, ou null s'il n'y en a pas
+     * (ou s'il n'est plus actif). La même méthode existe dans CoeurController :
+     * un service permettrait de ne l'écrire qu'une fois.
+     */
     private function profilCourant(Request $request, ProfilRepository $repo): ?Profil{
         $id = $request->getSession()->get('profil_id');
         $profil = $id ? $repo->find($id) : null;
         return ($profil && $profil->isActif()) ? $profil : null;
     }
 
+    /**
+     * Propose des profils au profil courant, avec des filtres par ville et par âge.
+     * En GET : la recherche ne modifie rien.
+     */
     #[Route('/decouvrir', name: 'profil_decouvrir', methods:['GET'])]
     public function decouvrir(Request $request, ProfilRepository $rep, CoeurRepository $coeurRepo): Response{
         $moi = $this->profilCourant($request, $rep);
@@ -212,20 +246,24 @@ class ProfilController extends AbstractController {
         }
         $ville = trim($request->query->get('ville', ''));
         $ageMin = trim($request->query->get('ageMin',''));
+        // Si la valeur n'est pas un nombre entier, on l'ignore (null = pas de filtre)
         $ageMin = ctype_digit($ageMin) ? (int) $ageMin : null;
         $ageMax =trim($request->query->get('ageMax', ''));
         $ageMax = ctype_digit($ageMax) ? (int) $ageMax : null;
         $erreurs = [];
         if ($ageMin !== null && $ageMax !== null && $ageMin > $ageMax){
-            $erreurs[] = 'âge minimum doit être inférieur ou égal à lâge maximum.';
+            $erreurs[] = 'L\'âge minimum doit être inférieur ou égal à l\'âge maximum.';
         }
         
+        // À ne pas proposer : soi-même et les profils ayant déjà reçu notre cœur.
+        // La liste contient toujours au moins notre id, donc NOT IN n'est jamais vide.
         $exclus = [$moi->getId()];
         foreach ($coeurRepo->findBy(['emetteur' => $moi]) as $coeur) {
             $exclus[] = $coeur->getDestinataire()->getId();
         }
 
         $profils = [];
+        // La requête n'est lancée que si les critères sont valides
         if ($erreurs == null){
             $profils = $rep->decouvrir($exclus, $ville, $ageMin, $ageMax);
         }

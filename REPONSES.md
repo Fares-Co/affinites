@@ -56,3 +56,12 @@ Mais la route utilisée n'accepte que en POST (Si le GET été autorisé la simp
 c représente le cœur envoyé par l'emetteur et r est celui du destinataire (inverse).
 
 
+##### **Partie 4:**
+
+**Question5: Pourquoi ne peut-on pas écrire p.age dans la requête alors que profil.age fonctionne dans Twig ?**
+Twig travaille sur l'objet PHP, qui sait calculer l'âge, alors que la requête ($qb) travaille dans la base de données, qui n'a que la date de naissance.
+
+
+
+
+

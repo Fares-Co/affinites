@@ -5,7 +5,7 @@ namespace App\Repository;
 use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-
+use Doctrine\DBAL\Types\Types;
 /**
  * @extends ServiceEntityRepository<Profil>
  */
@@ -15,26 +15,53 @@ class ProfilRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Profil::class);
     }
-/** @return Profil[] */
-public function rechercher(string $ville, string $pseudo): array
-{
-    $qb = $this->createQueryBuilder('p')
-        ->andWhere('p.actif = :actif')
-        ->setParameter('actif', true)
-        ->orderBy('p.pseudo', 'ASC');
+    /** @return Profil[] */
+    public function rechercher(string $ville, string $pseudo): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->orderBy('p.pseudo', 'ASC');
 
-    if ($ville !== '') {
-        $qb->andWhere('p.ville = :ville')
-           ->setParameter('ville', $ville);
+        if ($ville !== '') {
+            $qb->andWhere('p.ville = :ville')
+            ->setParameter('ville', $ville);
+        }
+
+        if ($pseudo !== '') {
+            $qb->andWhere('p.pseudo LIKE :pseudo')
+            ->setParameter('pseudo', '%' . $pseudo . '%');
+        }
+
+        return $qb->getQuery()->getResult();
     }
-
-    if ($pseudo !== '') {
-        $qb->andWhere('p.pseudo LIKE :pseudo')
-           ->setParameter('pseudo', '%' . $pseudo . '%');
+    /** @return Profil[] */
+    public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array{
+        $aujourdhui = new \DateTimeImmutable('today');
+        $qb = $this->createQueryBuilder('p')
+                ->andWhere('p.actif = :actif')
+                ->setParameter('actif', true)
+                ->andWhere('p.id NOT IN (:exclus)')
+                ->setParameter('exclus', $exclus)
+                ->orderBy('p.dateInscription', 'DESC');
+        if ($ville !== '') {
+            $qb->andWhere('p.ville = :ville')
+            ->setParameter('ville', $ville);
+        }
+        if ($ageMin !== null) {
+            // âge >= ageMin <=> né au plus tard il y a ageMin ans
+            $qb->andWhere('p.dateNaissance <= :neAvant')
+            ->setParameter('neAvant', $aujourdhui->modify("-{$ageMin} years"),Types::DATE_IMMUTABLE);
+        }
+        if ($ageMax !== null) {
+        // À compléter : âge <= ageMax
+        // <=> né strictement après (aujourd'hui - (ageMax + 1) ans)
+            $annee = $ageMax +1;
+            $qb->andWhere('p.dateNaissance > :neApres')
+            ->setParameter('neApres', $aujourdhui->modify("-{$annee} years"),Types::DATE_IMMUTABLE);
+        }
+        return $qb->getQuery()->getResult();
     }
-
-    return $qb->getQuery()->getResult();
-}
 //    /**
 //     * @return Profil[] Returns an array of Profil objects
 //     */

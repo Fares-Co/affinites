@@ -89,7 +89,7 @@ class ProfilController extends AbstractController {
                 $erreurs[] = 'Vous devez avoir au moins 18 ans';
             }
 
-            if (empty($erreurs)) {
+            if ($erreurs == null) {
                 $profil = new Profil();
                 $profil->setPseudo($pseudo);
                 $profil->setDateNaissance($dateNaissance);
@@ -202,5 +202,39 @@ class ProfilController extends AbstractController {
         $id = $request->getSession()->get('profil_id');
         $profil = $id ? $repo->find($id) : null;
         return ($profil && $profil->isActif()) ? $profil : null;
+    }
+
+    #[Route('/decouvrir', name: 'profil_decouvrir', methods:['GET'])]
+    public function decouvrir(Request $request, ProfilRepository $rep, CoeurRepository $coeurRepo): Response{
+        $moi = $this->profilCourant($request, $rep);
+        if (!$moi){
+            return $this->redirectToRoute('demo_connexion');
+        }
+        $ville = trim($request->query->get('ville', ''));
+        $ageMin = trim($request->query->get('ageMin',''));
+        $ageMin = ctype_digit($ageMin) ? (int) $ageMin : null;
+        $ageMax =trim($request->query->get('ageMax', ''));
+        $ageMax = ctype_digit($ageMax) ? (int) $ageMax : null;
+        $erreurs = [];
+        if ($ageMin !== null && $ageMax !== null && $ageMin > $ageMax){
+            $erreurs[] = 'âge minimum doit être inférieur ou égal à lâge maximum.';
+        }
+        
+        $exclus = [$moi->getId()];
+        foreach ($coeurRepo->findBy(['emetteur' => $moi]) as $coeur) {
+            $exclus[] = $coeur->getDestinataire()->getId();
+        }
+
+        $profils = [];
+        if ($erreurs == null){
+            $profils = $rep->decouvrir($exclus, $ville, $ageMin, $ageMax);
+        }
+        return $this->render('profil/decouvrir.html.twig', [
+            'profils' => $profils,
+            'ville'   => $ville,
+            'ageMin'  => $ageMin,
+            'ageMax'  => $ageMax,
+            'erreurs' => $erreurs,
+        ]);
     }
 }
